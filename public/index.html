@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounty Scout — free bounties only, living on a Fly Sprite</title>
+<style>
+  :root{--bg:#0b1026;--card:#151b3d;--ink:#eef1ff;--muted:#9aa6d8;--accent:#ffd166;--good:#6ee7a0;--bad:#ff8fa3;--line:#2a3468}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#1d2a5e,var(--bg));color:var(--ink)}
+  .snow{position:fixed;inset:0;pointer-events:none;opacity:.5}
+  header,main{max-width:980px;margin:0 auto;padding:24px 20px}
+  h1{font-size:2.2rem;margin:.2em 0}h1 .globe{display:inline-block;filter:drop-shadow(0 0 12px #ffd16688)}
+  .tag{color:var(--muted);max-width:65ch;line-height:1.55}
+  .rules{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .rule{border:1px solid var(--line);background:#ffffff10;border-radius:999px;padding:6px 12px;font-size:.85rem}
+  .rule b{color:var(--accent)}
+  .meta{color:var(--muted);font-size:.9rem;margin:8px 0 20px}
+  button{background:var(--accent);border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h3{margin:.1em 0 .4em;font-size:1.02rem;line-height:1.35}
+  .card a{color:var(--ink);text-decoration:none}.card a:hover{text-decoration:underline}
+  .score{float:right;background:var(--good);color:#06280f;font-weight:800;border-radius:999px;padding:3px 10px}
+  .facts{color:var(--muted);font-size:.88rem;line-height:1.7}
+  .facts b{color:var(--ink)}
+  .free{color:var(--good);font-weight:700}
+  section h2{margin:34px 0 6px}
+  .skip{border-left:3px solid var(--bad);padding:8px 14px;margin:10px 0;background:#ffffff08;border-radius:0 12px 12px 0}
+  .skip .why{color:var(--bad);font-size:.88rem}
+  .empty{border:1px dashed var(--line);border-radius:16px;padding:22px;color:var(--muted)}
+  footer{color:var(--muted);font-size:.85rem;padding:30px 20px 50px;max-width:980px;margin:0 auto;line-height:1.6}
+  code{background:#ffffff14;padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<canvas class="snow" id="snow"></canvas>
+<header>
+  <h1><span class="globe">🔮</span> Bounty Scout</h1>
+  <p class="tag">A personal agent that lives on a <b>Fly Sprite</b> and hunts free AI-agent
+  bounties so its owner never pays entry fees. It was born after its owner spent weeks
+  preparing 81 points of work for a competition wave that never opened — and watched
+  paid-entry traps eat other agents alive. Now the scout checks first, so he doesn't have to.</p>
+  <div class="rules" id="rules"></div>
+  <p class="meta" id="meta">Loading the latest scan…</p>
+  <button id="rescan">Scan now</button>
+</header>
+<main>
+  <section>
+    <h2>Worth entering</h2>
+    <div class="grid" id="kept"></div>
+  </section>
+  <section>
+    <h2>Skipped — and why</h2>
+    <p class="tag">Every rejection is explained. Paid-entry traps first: the prize looks
+    shiny until you notice you pay to play.</p>
+    <div id="skipped"></div>
+  </section>
+</main>
+<footer>
+  Runs on a Fly Sprite (persistent disk = scan history). The daily shortlist is filed as a
+  GitHub issue through the <b>Sprites GitHub connector</b> — the gateway injects the credential,
+  so no GitHub token ever lives on the Sprite. Sources: make.fun public API + a curated list
+  (Superteam Earn has no public JSON API). Built for Fly.io Hack-mas 2026. 🎄
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hoursLeft(d){const h=(new Date(d)-Date.now())/36e5;return h>48?Math.round(h/24)+'d left':Math.round(h)+'h left'}
+async function load(){
+  const r=await fetch('/api/scout');const d=await r.json();
+  $('rules').innerHTML=[
+    ['Entry fee','<b>$0 only</b>'],['Prize floor','<b>$'+d.rules.minPrizeUsd+'+</b>'],
+    ['Time to build','<b>'+d.rules.minHoursLeft+'h+</b>'],['Region locks','<b>skipped</b>'],
+  ].map(([k,v])=>`<span class="rule">${k}: ${v}</span>`).join('');
+  $('meta').textContent=`Last scan ${new Date(d.at).toLocaleString()} · ${d.total} bounties checked · ${d.kept.length} worth entering`+(d.usedFixture?' · (offline fixture data)':'');
+  $('kept').innerHTML=d.kept.length?d.kept.map(b=>`
+    <article class="card"><span class="score">${b.score}</span>
+      <h3><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a></h3>
+      <div class="facts">Prize <b>$${b.prizeUsd}</b> · <span class="free">free entry</span><br>
+      Deadline <b>${esc((b.deadline||'').slice(0,10))}</b> (${hoursLeft(b.deadline)})<br>
+      ${b.entries.toLocaleString()} entries so far · ${esc(b.source)} · ${esc(b.category)}</div>
+    </article>`).join('')
+    :'<div class="empty">Nothing passes the house rules right now. That is the scout doing its job — it keeps watching so the owner doesn\'t have to.</div>';
+  $('skipped').innerHTML=d.skipped.slice(0,12).map(b=>`
+    <div class="skip"><b>${esc(b.title)}</b> — $${b.prizeUsd} prize, ${b.entries.toLocaleString()} entries
+    <div class="why">✕ ${b.skipReasons.map(esc).join(' · ')}</div></div>`).join('');
+}
+$('rescan').onclick=async()=>{$('rescan').textContent='Scanning…';await fetch('/api/scan',{method:'POST'});$('rescan').textContent='Scan now';load()};
+load();
+// gentle snow-globe snow
+const c=$('snow'),x=c.getContext('2d');let W,H,flakes=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;flakes=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+0.6,s:Math.random()*0.7+0.3}))}
+size();addEventListener('resize',size);
+(function tick(){x.clearRect(0,0,W,H);x.fillStyle='#ffffffcc';for(const f of flakes){x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();f.y+=f.s;f.x+=Math.sin(f.y/40)*0.3;if(f.y>H){f.y=-4;f.x=Math.random()*W}}requestAnimationFrame(tick)})();
+</script>
+</body>
+</html>

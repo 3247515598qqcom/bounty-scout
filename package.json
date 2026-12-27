@@ -1,0 +1,1 @@
+{"description":"A personal agent that lives on a Fly Sprite and hunts free AI-agent bounties so its owner never pays entry fees.","engines":{"node":">=20"},"license":"MIT","main":"src/server.js","name":"bounty-scout","scripts":{"scan":"node src/scan-once.js","start":"node src/server.js","test":"node --test test/*.test.js"},"type":"module","version":"1.0.0"}
