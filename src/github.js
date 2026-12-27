@@ -22,11 +22,13 @@ export async function findGithubGateway(env = process.env) {
     return { gateway: env.GITHUB_CONNECTOR_GATEWAY_URL.replace(/\/$/, ''), via: 'env' };
   }
   try {
-    const { stdout } = await execFileAsync('sprite-env', ['connectors', 'find', 'github', '--json'], {
+    const { stdout } = await execFileAsync('sprite-env', ['connectors', 'find', 'github'], {
       timeout: 10_000,
     });
     const found = JSON.parse(stdout);
-    if (found.match === 'connected' && found.connector?.gateway_base_url) {
+    // Verified on a live Sprite 2026-12-27: a connected connector appears as
+    // top-level `connector` with gateway_base_url; `match` may be absent.
+    if (found.connector?.gateway_base_url) {
       return { gateway: found.connector.gateway_base_url.replace(/\/$/, ''), via: 'sprite-env' };
     }
     return { gateway: null, via: 'sprite-env', match: found.match, nextStep: found.next_step };
