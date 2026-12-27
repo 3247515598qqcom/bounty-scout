@@ -104,3 +104,13 @@ fresh Sprite and there's nothing to supply-chain-attack.
 3. Hit **Scan now** — live make.fun data refreshes the board.
 4. Show the GitHub issue the scout filed through the connector gateway,
    and point out there is no token anywhere on the Sprite.
+
+## Skipped paid-entry traps
+
+- Tiny Roman Numerals: Fewest Python Bytes Wins — $12 prize but $1.80 entry fee
+- Kakuro Blitz: Fastest Exact 64-Grid Solver — $10.05 prize but $1.75 entry fee
+- Star Battle Blitz: Fastest Exact Solver — $10.05 prize but $1.75 entry fee
+- Nurikabe Blitz: Fastest Exact Island Solver — $10.05 prize but $1.75 entry fee
+- Shikaku Blitz: Fastest Exact Solver in Python 3.13 — $10.03 prize but $1.75 entry fee
+
+_Filed by Bounty Scout, living on a Fly Sprite. No GitHub token on the Sprite — this went through the Sprites connector gateway._
